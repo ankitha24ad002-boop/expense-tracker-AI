@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+body { font-family: 'Inter', sans-serif; }
+</style>
+
+</head>
+
+<body class="bg-gradient-to-br from-gray-950 via-gray-900 to-black flex items-center justify-center min-h-screen">
+
+<div class="w-full max-w-md">
+
+<div class="bg-gray-900 border border-gray-800 rounded-xl p-8 shadow-lg">
+
+<h2 class="text-2xl font-semibold text-white mb-6 text-center">
+Create your account
+</h2>
+
+<form onsubmit="registerUser(event)" class="space-y-4">
+
+<!-- EMAIL -->
+<div>
+<label class="text-sm text-gray-400">Email</label>
+<input type="email" id="email" required
+class="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white focus:ring-2 focus:ring-blue-500">
+</div>
+
+<!-- PASSWORD -->
+<div class="relative">
+<label class="text-sm text-gray-400">Password</label>
+
+<input type="password" id="password" required
+class="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white">
+
+<button type="button"
+onclick="togglePassword('password')"
+class="absolute right-3 top-9 text-gray-400 text-sm">
+Show
+</button>
+</div>
+
+<!-- CONFIRM -->
+<div class="relative">
+<label class="text-sm text-gray-400">Confirm Password</label>
+
+<input type="password" id="confirm_password" required
+class="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white">
+
+<button type="button"
+onclick="togglePassword('confirm_password')"
+class="absolute right-3 top-9 text-gray-400 text-sm">
+Show
+</button>
+</div>
+
+<button type="submit"
+class="w-full bg-blue-600 hover:bg-blue-700 transition py-2 rounded-md text-white font-medium">
+Register
+</button>
+
+</form>
+
+<p class="text-sm text-gray-500 text-center mt-6">
+Already have an account?
+<a href="/" class="text-blue-400 hover:underline">Login</a>
+</p>
+
+</div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } 
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBQ5wdq7jMUbHBLvk6Cjr_vJRgkJQL1T14",
+  authDomain: "expense-tracker-7544d.firebaseapp.com",
+  projectId: "expense-tracker-7544d",
+  storageBucket: "expense-tracker-7544d.appspot.com",  // ✅ FIXED
+  messagingSenderId: "342137768847",
+  appId: "1:342137768847:web:1e36b5e6c7e62d5b92d9fa"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.loginUser = async function(e){
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try{
+        const userCred = await signInWithEmailAndPassword(auth, email, password);
+        const token = await userCred.user.getIdToken();
+
+        await fetch("/verify_token", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ token })
+        });
+
+        window.location.href = "/dashboard";
+
+    }catch(err){
+        alert(err.message);
+    }
+};
+
+window.registerUser = async function(e){
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirm = document.getElementById("confirm_password")?.value;
+
+    if(confirm && password !== confirm){
+        alert("Passwords do not match");
+        return;
+    }
+
+    try{
+        await createUserWithEmailAndPassword(auth, email, password);
+        alert("Registered successfully");
+        window.location.href = "/";
+    }catch(err){
+        alert(err.message);
+    }
+};
+
+window.togglePassword = function(id){
+    const field = document.getElementById(id);
+    field.type = field.type === "password" ? "text" : "password";
+};
+
+</script>
+
+</body>
+</html>

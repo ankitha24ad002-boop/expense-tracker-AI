@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Upload Receipt</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+    background:#0f172a;
+}
+
+.upload-box{
+    border:2px dashed #475569;
+    transition:0.3s;
+}
+
+.upload-box:hover{
+    border-color:#3b82f6;
+    transform:scale(1.01);
+}
+
+.glow{
+    box-shadow:0 0 25px rgba(59,130,246,0.3);
+}
+
+</style>
+
+</head>
+
+<body class="text-white min-h-screen flex justify-center items-center p-8">
+
+<div class="w-full max-w-2xl">
+
+    <!-- TITLE -->
+
+    <div class="mb-8 text-center">
+
+        <h1 class="text-4xl font-bold mb-2">
+            Smart Receipt Scanner
+        </h1>
+
+        <p class="text-gray-400">
+            Upload bills and automatically track expenses
+        </p>
+
+    </div>
+
+    <!-- CARD -->
+
+    <div class="bg-slate-800 rounded-2xl p-8 glow">
+
+        <form action="/scan_receipt"
+      method="POST"
+      enctype="multipart/form-data"
+      onsubmit="showLoading()">
+
+            <!-- DRAG AREA -->
+
+            <label class="upload-box rounded-2xl p-12 flex flex-col items-center justify-center cursor-pointer">
+
+                <div class="text-6xl mb-4">
+                    +
+                </div>
+
+                <div class="text-xl font-semibold mb-2">
+                    Upload Receipt
+                </div>
+
+                <div class="text-gray-400 text-sm">
+                    PNG, JPG or JPEG
+                </div>
+
+                <input type="file"
+                       id="receiptInput"
+                        name="receipt"
+                        accept="image/*"
+                        class="hidden"
+                      required>
+
+                <div id="fileName"
+                class="mt-4 text-green-400 text-sm">
+                </div>
+            </label>
+
+            <!-- BUTTON -->
+
+            <button type="submit"
+id="scanBtn"
+class="w-full mt-6 bg-blue-500 hover:bg-blue-600 transition py-4 rounded-xl text-lg font-semibold">
+
+    Scan Receipt
+
+</button>
+
+<div id="loading"
+class="hidden text-center mt-4 text-blue-400">
+
+    Scanning receipt...
+
+</div>
+
+        </form>
+
+    </div>
+
+</div>
+<script>
+
+const receiptInput =
+document.getElementById("receiptInput");
+
+const fileName =
+document.getElementById("fileName");
+
+receiptInput.addEventListener("change", function(){
+
+    if(this.files.length > 0){
+
+        fileName.innerHTML =
+        "Receipt Uploaded: " +
+        this.files[0].name;
+
+    }
+
+});
+
+function showLoading(){
+
+    document
+    .getElementById("loading")
+    .classList.remove("hidden");
+
+    document
+    .getElementById("scanBtn")
+    .disabled = true;
+
+    document
+    .getElementById("scanBtn")
+    .innerHTML = "Scanning...";
+
+}
+
+</script>
+</body>
+</html>

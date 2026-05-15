@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Finance Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+body { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-950 via-gray-900 to-black text-gray-200">
+
+<div class="flex min-h-screen">
+
+<!-- TOGGLE BUTTON -->
+<button onclick="toggleSidebar()" 
+class="fixed top-5 left-5 z-[9999] bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg shadow-lg">
+☰
+</button>
+
+<!-- SIDEBAR -->
+<aside id="sidebar"
+class="fixed top-0 left-0 h-full w-64 bg-black/60 backdrop-blur-xl border-r border-gray-800 p-6
+transform -translate-x-full transition-transform duration-300 z-40 flex flex-col justify-between">
+
+    <!-- TOP -->
+    <div>
+
+        <!-- TITLE -->
+        <h2 class="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+             Finance
+        </h2>
+
+        <!-- USER INFO -->
+        <div class="bg-gray-800/40 p-3 rounded-lg mb-8">
+            <p class="text-sm text-gray-400">Account</p>
+            <p class="text-white text-sm font-medium">{{ user_email or "user@email.com" }}</p>
+        </div>
+
+ <!-- NAVIGATION -->
+
+ <nav class="space-y-3 text-sm">
+
+    <a href="/dashboard" class="nav-item active">
+         Dashboard
+    </a>
+
+    <a href="/transactions" class="nav-item">
+        Transactions
+    </a>
+
+    <a href="/reports" class="nav-item">
+         Reports
+    </a>
+
+    <a href="/goals" class="nav-item">
+         Goals
+    </a>
+    <a href="/upload_receipt"
+    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition">
+         Upload Receipt
+</a>
+
+</nav>
+
+    </div>
+
+    <!-- LOGOUT -->
+    <a href="/logout" class="nav-item text-red-400 hover:bg-red-500/10">
+         Logout
+    </a>
+
+</aside>
+<!-- MAIN -->
+<main id="top" class="flex-1 p-8 space-y-8">
+
+<!-- METRICS -->
+<div class="grid md:grid-cols-4 gap-6">
+
+<div class="card">
+<p class="text-gray-400 text-sm">Total Balance</p>
+<h2 class="metric">{{ (total_income or 0) - (total_expense or 0) }}</h2>
+</div>
+
+<div class="card">
+<p class="text-gray-400 text-sm">Income</p>
+<h2 class="metric text-green-400">{{ total_income or 0 }}</h2>
+</div>
+
+<div class="card">
+<p class="text-gray-400 text-sm">Expenses</p>
+<h2 class="metric text-red-400">{{ total_expense or 0 }}</h2>
+</div>
+
+<div class="card">
+<p class="text-gray-400 text-sm">Savings</p>
+<h2 class="metric text-blue-400">{{ savings or 0 }}%</h2>
+</div>
+
+</div>
+
+<!-- ALERTS -->
+{% if alerts %}
+<div class="space-y-3">
+{% for alert in alerts %}
+<div class="alert">
+{{ alert }}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- INPUT -->
+<div class="grid md:grid-cols-2 gap-4">
+
+<!-- INCOME -->
+<form method="POST" action="/add_income" class="card flex gap-3">
+<input type="number" step="0.01" name="income" required
+       placeholder="Add income"
+       class="input flex-1">
+<button type="submit" class="btn">Add</button>
+</form>
+
+<!-- EXPENSE -->
+<form method="POST" action="/dashboard" class="card flex gap-3">
+<input name="expense" required
+       placeholder="e.g Food 300"
+       class="input flex-1">
+<button type="submit" class="btn">Add</button>
+</form>
+
+</div>
+
+<!-- AI INSIGHTS -->
+<div class="card">
+<h3 class="text-white mb-2">AI Insights</h3>
+<div class="insights-box">
+    {{ insights | safe }}
+</div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid lg:grid-cols-2 gap-6">
+
+    <div class="card chart-card h-[320px]">
+        <h3 class="mb-4">Spending by Category</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+
+    <div class="card chart-card h-[320px]">
+        <h3 class="mb-4">Monthly Overview</h3>
+        <canvas id="barChart"></canvas>
+    </div>
+
+</div>
+
+<!-- FORECAST (FULL WIDTH) -->
+<div class="card chart-card h-[340px] mt-2">
+    <h3 class="mb-4">Expense Forecast</h3>
+    <canvas id="forecastChart"></canvas>
+</div>
+
+<!-- TABLE -->
+<div class="card overflow-x-auto">
+<h3 class="mb-4 text-white font-medium">Transactions</h3>
+
+<table class="w-full text-sm">
+
+<thead class="text-gray-400 border-b border-gray-700">
+<tr>
+<th class="py-2 text-left">Date</th>
+<th class="text-left">Category</th>
+<th class="text-left">Description</th>
+<th class="text-right">Cost</th>
+<th class="text-center">Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for e in expenses %}
+<tr id="expense-{{ e.id }}" class="border-b border-gray-800 hover:bg-gray-800/40 transition">
+
+<!-- DATE -->
+<td class="py-3 text-gray-400">
+{{ e.date[:10] }}
+</td>
+
+<!-- CATEGORY (ONLY 1 WORD) -->
+<td class="text-gray-300 font-medium">
+{{ e.category.split(' ')[0] }}
+</td>
+
+<!-- DESCRIPTION (MAX 5 WORDS, 1 LINE) -->
+<td class="text-gray-400 max-w-[180px] truncate whitespace-nowrap overflow-hidden">
+{{ e.description.split(' ')[:5] | join(' ') }}
+</td>
+
+<!-- AMOUNT -->
+<td class="text-right font-semibold text-red-400">
+₹{{ "%.0f"|format(e.amount) }}
+</td>
+<td class="text-center">
+    <button 
+        onclick="deleteExpense('{{ e.id }}')" 
+        class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
+        🗑️
+    </button>
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+</main>
+</div>
+
+<!-- CHATBOT -->
+<div class="fixed bottom-6 right-6">
+
+<button onclick="toggleChat()" class="chat-btn">
+AI
+</button>
+
+<div id="chatPanel" class="hidden chat-panel">
+
+<div id="chatbox" class="chat-box"></div>
+
+<div class="flex gap-2 mt-2">
+<input id="msg" class="input flex-1" placeholder="Type message">
+<button onclick="sendMsg()" class="btn">Send</button>
+</div>
+
+</div>
+</div>
+
+<script>
+// ---------------- DATA ----------------
+window.categoryData = {{ category_totals | tojson | safe }};
+window.monthlyExpense = {{ monthly_expenses | tojson | safe }};
+window.monthlyIncome = {{ monthly_income | tojson | safe }};
+window.forecast = {{ forecast | tojson | safe }};
+// ---------------- SAFE ----------------
+const safeCategory = Object.keys(window.categoryData || {}).length 
+    ? window.categoryData 
+    : {"No Data":1};
+
+const safeMonthly = Object.keys(window.monthlyExpense || {}).length 
+    ? window.monthlyExpense 
+    : {"Empty":0};
+
+const safeIncome = Object.keys(window.monthlyIncome || {}).length 
+    ? window.monthlyIncome 
+    : {"Empty":0};
+
+const safeForecast = Object.keys(window.forecast || {}).length 
+    ? window.forecast 
+    : {"Now":0};
+
+// ---------------- GRADIENT ----------------
+function createGradient(ctx, c1, c2) {
+    const g = ctx.createLinearGradient(0, 0, 0, 300);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    return g;
+}
+
+// ---------------- INIT ----------------
+document.addEventListener("DOMContentLoaded", () => {
+
+    // PIE CHART
+    const pieCtx = document.getElementById("pieChart").getContext("2d");
+
+    new Chart(pieCtx, {
+        type: "doughnut",
+        data: {
+            labels: Object.keys(safeCategory),
+            datasets: [{
+                data: Object.values(safeCategory),
+                backgroundColor: [
+                    "rgba(59,130,246,0.9)",
+                    "rgba(239,68,68,0.9)",
+                    "rgba(34,197,94,0.9)",
+                    "rgba(250,204,21,0.9)",
+                    "rgba(168,85,247,0.9)"
+                ],
+                borderColor: "#020617",
+                borderWidth: 2,
+                hoverOffset: 18
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "70%",
+            animation: {
+                duration: 1200,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: "#020617",
+                    borderColor: "#334155",
+                    borderWidth: 1
+                }
+            }
+        }
+    });
+
+    // BAR CHART
+    const barCtx = document.getElementById("barChart").getContext("2d");
+
+    const incomeGradient = createGradient(barCtx, "#4ade80", "#22c55e");
+    const expenseGradient = createGradient(barCtx, "#f87171", "#ef4444");
+
+    const months = Object.keys(safeMonthly);
+
+    new Chart(barCtx, {
+        type: "bar",
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: "Income",
+                    data: months.map(m => safeIncome[m] || 0),
+                    backgroundColor: incomeGradient,
+                    borderRadius: 10
+                },
+                {
+                    label: "Expense",
+                    data: months.map(m => safeMonthly[m] || 0),
+                    backgroundColor: expenseGradient,
+                    borderRadius: 10
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: {
+                    labels: { color: "#9ca3af" }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#9ca3af" },
+                    grid: { display: false }
+                },
+                y: {
+                    ticks: { color: "#9ca3af" },
+                    grid: { color: "#1f2937" }
+                }
+            }
+        }
+    });
+
+    // FORECAST CHART
+    const lineCtx = document.getElementById("forecastChart").getContext("2d");
+
+    const lineGradient = createGradient(lineCtx, "rgba(250,204,21,0.5)", "rgba(250,204,21,0)");
+
+    new Chart(lineCtx, {
+        type: "line",
+        data: {
+            labels: Object.keys(safeForecast),
+            datasets: [{
+                label: "Forecast",
+                data: Object.values(safeForecast),
+                borderColor: "#facc15",
+                backgroundColor: lineGradient,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: {
+                    labels: { color: "#9ca3af" }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#9ca3af" },
+                    grid: { display: false }
+                },
+                y: {
+                    ticks: { color: "#9ca3af" },
+                    grid: { color: "#1f2937" }
+                }
+            }
+        }
+    });
+
+});
+// ---------------- DELETE ----------------
+function toggleSidebar() {
+    document
+        .getElementById("sidebar")
+        .classList.toggle("-translate-x-full");
+}
+function deleteExpense(id) {
+    if (!confirm("Delete this expense?")) return;
+
+    fetch(`/delete_expense/${id}`, { method: "POST" })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            document.getElementById(`expense-${id}`)?.remove();
+        }
+    });
+}
+
+// ---------------- CHAT ----------------
+function toggleChat(){
+document.getElementById("chatPanel").classList.toggle("hidden");
+}
+
+async function sendMsg(){
+let msgInput = document.getElementById("msg");
+let msg = msgInput.value;
+
+if(!msg) return;
+
+let res = await fetch("/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:msg})
+});
+
+let data = await res.json();
+
+let box = document.getElementById("chatbox");
+
+box.innerHTML += `<div class="user-msg">${msg}</div>`;
+box.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+
+msgInput.value = "";
+}
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

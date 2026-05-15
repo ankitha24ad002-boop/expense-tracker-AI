@@ -1,0 +1,356 @@
+/* ---------- GLOBAL ---------- */
+body {
+    letter-spacing: 0.2px;
+}
+
+/* ---------- CARD ---------- */
+.card {
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 18px;
+    transition: all 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- METRICS ---------- */
+.metric {
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* ---------- INPUT ---------- */
+.input {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #374151;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+/* ---------- BUTTON ---------- */
+.btn {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    padding: 10px 16px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+}
+
+/* ---------- ALERT ---------- */
+.alert {
+    background: rgba(239, 68, 68, 0.15);
+    border-left: 4px solid #ef4444;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* ---------- CHART CARD ---------- */
+.chart-card canvas {
+    max-height: 260px;
+}
+
+/* ---------- CHAT BUTTON ---------- */
+.chat-btn {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+    transition: all 0.25s ease;
+}
+
+.chat-btn:hover {
+    transform: scale(1.08);
+}
+
+/* ---------- CHAT PANEL ---------- */
+.chat-panel {
+    width: 300px;
+    height: 400px;
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- CHAT BOX ---------- */
+.chat-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* ---------- USER MESSAGE ---------- */
+.user-msg {
+    align-self: flex-end;
+    background: #2563eb;
+    color: white;
+    padding: 8px 10px;
+    border-radius: 10px 10px 2px 10px;
+    font-size: 13px;
+    max-width: 75%;
+}
+
+/* ---------- BOT MESSAGE ---------- */
+.bot-msg {
+    align-self: flex-start;
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 8px 10px;
+    border-radius: 10px 10px 10px 2px;
+    font-size: 13px;
+    max-width: 75%;
+}
+
+/* ---------- SCROLLBAR ---------- */
+.chat-box::-webkit-scrollbar {
+    width: 4px;
+}
+
+.chat-box::-webkit-scrollbar-thumb {
+    background: #374151;
+    border-radius: 10px;
+}
+
+/* ---------- ANIMATION ---------- */
+@keyframes fade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade {
+    animation: fade 0.4s ease;
+}
+/* ---------- CHART GLOW ---------- */
+.chart-card {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.chart-card:hover {
+    transform: translateY(-4px);
+}
+
+.chart-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: radial-gradient(circle at top, rgba(59,130,246,0.25), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.chart-card:hover::before {
+    opacity: 1;
+}
+
+/* subtle canvas glow */
+canvas {
+    transition: transform 0.3s ease;
+}
+
+.chart-card:hover canvas {
+    transform: scale(1.02);
+}
+/* ---------- CATEGORY BADGES ---------- */
+.badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+/* Category colors */
+.badge.food {
+    background: rgba(34,197,94,0.15);
+    color: #22c55e;
+}
+
+.badge.travel {
+    background: rgba(59,130,246,0.15);
+    color: #3b82f6;
+}
+
+.badge.shopping {
+    background: rgba(168,85,247,0.15);
+    color: #a855f7;
+}
+
+.badge.utilities {
+    background: rgba(250,204,21,0.15);
+    color: #facc15;
+}
+
+.badge.others {
+    background: rgba(156,163,175,0.15);
+    color: #9ca3af;
+}
+/* ---------- TRANSACTION MINIMAL ---------- */
+.txn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(17, 24, 39, 0.5);
+    transition: all 0.2s ease;
+}
+
+.txn-row:hover {
+    background: rgba(31, 41, 55, 0.7);
+}
+
+.txn-category {
+    font-size: 13px;
+    color: #e5e7eb;
+    font-weight: 500;
+}
+
+.txn-date {
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.txn-amount {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ef4444;
+}
+table th {
+    font-weight: 10;
+    padding-bottom: 8px;
+}
+table td {
+    padding: 14px 10px !important;
+}
+
+table th {
+    padding: 10px !important;
+}
+/* TITLE */
+.insight-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+/* CARDS */
+.insight-card, .advice-card {
+    background: linear-gradient(145deg, #0f172a, #020617);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+/* HEADINGS */
+.card-heading {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+/* LIST FIX (IMPORTANT) */
+.insight-list, .advice-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* BULLET ITEMS */
+.insight-list li, .advice-list li {
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    font-size: 13px;
+    color: #e5e7eb;
+    line-height: 1.4;
+    transition: 0.2s;
+}
+
+/* HOVER EFFECT */
+.insight-list li:hover,
+.advice-list li:hover {
+    background: rgba(59,130,246,0.15);
+    transform: translateX(4px);
+}
+.chart-card {
+    height: 320px;
+    position: relative;
+}
+
+.chart-card canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+.chart-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid #1f2937;
+    border-radius: 14px;
+    padding: 16px;
+    backdrop-filter: blur(12px);
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: #9ca3af;
+    transition: all 0.25s ease;
+}
+
+/* Hover */
+.nav-item:hover {
+    background: rgba(59, 130, 246, 0.1);
+    color: white;
+    transform: translateX(4px);
+    box-shadow: 0 0 10px rgba(59,130,246,0.3);
+}
+
+/* Active */
+.nav-item.active {
+    background: linear-gradient(90deg, rgba(59,130,246,0.2), transparent);
+    color: #60a5fa;
+    border-left: 3px solid #3b82f6;
+}

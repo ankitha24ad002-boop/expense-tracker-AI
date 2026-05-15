@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Goals</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gray-950 text-white p-8">
+
+<h1 class="text-4xl font-bold mb-8">
+ Smart Financial Goals
+</h1>
+
+<!-- GOAL FORM -->
+
+<form method="POST"
+class="bg-gray-900 p-6 rounded-2xl mb-8 grid md:grid-cols-4 gap-4">
+
+<input
+name="goal_name"
+placeholder="Goal Name"
+required
+class="bg-gray-800 p-3 rounded-lg">
+
+<input
+type="number"
+name="target_amount"
+placeholder="Target Amount"
+required
+class="bg-gray-800 p-3 rounded-lg">
+
+<input
+type="number"
+name="current_amount"
+placeholder="Current Savings"
+required
+class="bg-gray-800 p-3 rounded-lg">
+
+<input
+type="number"
+name="monthly_saving"
+placeholder="Monthly Saving"
+required
+class="bg-gray-800 p-3 rounded-lg">
+
+<button
+class="bg-blue-500 hover:bg-blue-600 p-3 rounded-xl col-span-full">
+Create Goal
+</button>
+
+</form>
+
+<!-- GOALS -->
+
+<div class="space-y-6">
+<form action="/distribute_savings"
+      method="POST"
+      class="mb-6">
+
+    <button type="submit"
+    class="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-xl font-semibold">
+
+        Distribute Monthly Savings
+
+    </button>
+
+</form>
+{% for goal in goals %}
+
+<div class="bg-gray-900 rounded-2xl p-6 border border-gray-800">
+
+    <!-- TOP -->
+
+    <div class="flex justify-between items-center mb-4">
+
+        <div>
+
+            <h2 class="text-2xl font-bold">
+                {{ goal.goal_name }}
+            </h2>
+
+            
+{% if goal.status == "Goal Completed" %}
+
+<div class="text-green-400 font-bold mt-2">
+    Goal Completed
+</div>
+
+{% else %}
+
+<div class="text-blue-400 mt-2">
+    {{ goal.status }}
+</div>
+
+{% endif %}
+        </div>
+
+        <div class="text-right">
+
+            <p class="text-gray-400 text-sm">
+                Target
+            </p>
+
+            <h2 class="text-2xl text-green-400 font-bold">
+                ₹{{ goal.target }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <!-- PROGRESS BAR -->
+
+    <div class="mb-4">
+
+        <div class="flex justify-between mb-2">
+
+            <span>Progress</span>
+
+            <span>{{ goal.progress }}%</span>
+
+        </div>
+
+        <div class="w-full bg-gray-800 rounded-full h-5">
+
+            <div
+            class="bg-gradient-to-r from-blue-500 to-cyan-400 h-5 rounded-full"
+
+            style="width: {{ goal.progress }}%">
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STATS -->
+
+    <div class="grid md:grid-cols-4 gap-4 mt-6">
+
+        <div class="bg-gray-800 p-4 rounded-xl">
+
+            <p class="text-gray-400 text-sm">
+                Current
+            </p>
+
+            <h2 class="text-xl font-bold">
+                ₹{{ goal.current }}
+            </h2>
+
+        </div>
+
+        <div class="bg-gray-800 p-4 rounded-xl">
+
+            <p class="text-gray-400 text-sm">
+                Remaining
+            </p>
+
+            <h2 class="text-xl font-bold text-red-400">
+                ₹{{ goal.remaining }}
+            </h2>
+
+        </div>
+
+        <div class="bg-gray-800 p-4 rounded-xl">
+
+            <p class="text-gray-400 text-sm">
+                Timeline
+            </p>
+
+            <h2 class="text-xl font-bold text-yellow-300">
+                {{ goal.months }} Months
+            </h2>
+
+        </div>
+
+        <div class="bg-gray-800 p-4 rounded-xl">
+
+            <p class="text-gray-400 text-sm">
+                Suggested / Month
+            </p>
+
+            <h2 class="text-xl font-bold text-blue-400">
+                ₹{{ goal.suggested }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <!-- AI PLAN -->
+
+    <div class="mt-6 bg-blue-500/10 border border-blue-500/20 p-5 rounded-2xl">
+
+        <h3 class="text-lg font-semibold mb-2">
+            🤖 AI Saving Plan
+        </h3>
+
+        <ul class="space-y-2 text-gray-300">
+
+            <li>
+                ✅ Save ₹{{ goal.monthly }} every month
+            </li>
+
+            <li>
+                📅 Goal achievable in {{ goal.months }} months
+            </li>
+
+            <li>
+                💡 Recommended:
+                ₹{{ goal.suggested }}/month
+            </li>
+
+            <li>
+                🚀 Reduce spending to reach faster
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+<form action="/delete_goal/{{ goal.id }}"
+      method="POST">
+
+    <button type="submit"
+    class="mt-4 bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg">
+
+        Delete Goal
+
+    </button>
+
+</form>
+{% endfor %}
+
+</div>
+
+</body>
+</html>
