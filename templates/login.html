@@ -66,65 +66,60 @@ Don’t have an account?
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } 
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBQ5wdq7jMUbHBLvk6Cjr_vJRgkJQL1T14",
-  authDomain: "expense-tracker-7544d.firebaseapp.com",
-  projectId: "expense-tracker-7544d",
-  storageBucket: "expense-tracker-7544d.appspot.com",  // ✅ FIXED
-  messagingSenderId: "342137768847",
-  appId: "1:342137768847:web:1e36b5e6c7e62d5b92d9fa"
+  apiKey: {{ firebase_config.get('apiKey', '')|tojson }},
+  authDomain: {{ firebase_config.get('authDomain', '')|tojson }},
+  projectId: {{ firebase_config.get('projectId', '')|tojson }},
+  storageBucket: {{ firebase_config.get('storageBucket', '')|tojson }},
+  messagingSenderId: {{ firebase_config.get('messagingSenderId', '')|tojson }},
+  appId: {{ firebase_config.get('appId', '')|tojson }}
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const isConfigured = Object.values(firebaseConfig).every(value => value);
 
-window.loginUser = async function(e){
+if (!isConfigured) {
+  window.loginUser = function() {
+    alert("Firebase is not configured yet. Set FIREBASE_WEB_CONFIG on the server.");
+  };
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  window.loginUser = async function(e){
     e.preventDefault();
-    const email = document.getElementById("email").value;
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please enter both email and password.");
+        return;
+    }
 
     try{
         const userCred = await signInWithEmailAndPassword(auth, email, password);
         const token = await userCred.user.getIdToken();
-
-        await fetch("/verify_token", {
+        const response = await fetch("/verify_token", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({ token })
         });
 
+        if (!response.ok) {
+            throw new Error("Login verification failed.");
+        }
+
         window.location.href = "/dashboard";
-
     }catch(err){
-        alert(err.message);
+        alert(err.message || "Login failed.");
     }
-};
-
-window.registerUser = async function(e){
-    e.preventDefault();
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
-    const confirm = document.getElementById("confirm_password")?.value;
-
-    if(confirm && password !== confirm){
-        alert("Passwords do not match");
-        return;
-    }
-
-    try{
-        await createUserWithEmailAndPassword(auth, email, password);
-        alert("Registered successfully");
-        window.location.href = "/";
-    }catch(err){
-        alert(err.message);
-    }
-};
+  };
+}
 
 window.togglePassword = function(id){
     const field = document.getElementById(id);
+    if (!field) return;
     field.type = field.type === "password" ? "text" : "password";
 };
 

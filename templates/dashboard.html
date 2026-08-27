@@ -16,14 +16,164 @@ body { font-family: 'Inter', sans-serif; }
 </head>
 
 <body class="bg-gradient-to-br from-gray-950 via-gray-900 to-black text-gray-200">
+<!-- ALERT MODALS -->
 
+{% for alert in alerts_data %}
+
+<div
+    id="alert-{{ loop.index }}"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+>
+
+    <div
+    class="w-[90%] max-w-md bg-gray-900 border border-gray-700 rounded-3xl p-7 shadow-2xl animate-pulse"
+    >
+
+        <!-- ICON -->
+
+        <div class="flex justify-center mb-5">
+
+            {% if alert.type == "critical" %}
+
+            <div class="w-20 h-20 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500">
+
+                <span class="text-5xl">
+                    🚨
+                </span>
+
+            </div>
+
+            {% elif alert.type == "warning" %}
+
+            <div class="w-20 h-20 rounded-full bg-yellow-500/20 flex items-center justify-center border border-yellow-400">
+
+                <span class="text-5xl">
+                    ⚠️
+                </span>
+
+            </div>
+
+            {% else %}
+
+            <div class="w-20 h-20 rounded-full bg-blue-500/20 flex items-center justify-center border border-blue-400">
+
+                <span class="text-5xl">
+                    🤖
+                </span>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- TITLE -->
+
+        <h2 class="text-2xl font-bold text-center mb-4">
+
+            {% if alert.type == "critical" %}
+
+                Critical Alert
+
+            {% elif alert.type == "warning" %}
+
+                Warning Alert
+
+            {% else %}
+
+                AI Financial Insight
+
+            {% endif %}
+
+        </h2>
+
+        <!-- MESSAGE -->
+
+        <p class="text-gray-300 text-center text-lg leading-relaxed">
+
+            {{ alert.message }}
+
+        </p>
+
+        <!-- BUTTON -->
+
+        <div class="mt-8 flex justify-center">
+
+            <button
+
+            onclick="closeAlert('alert-{{ loop.index }}')"
+
+            class="px-8 py-3 rounded-2xl font-semibold transition-all duration-300
+
+            {% if alert.type == 'critical' %}
+
+            bg-red-500 hover:bg-red-600
+
+            {% elif alert.type == 'warning' %}
+
+            bg-yellow-500 hover:bg-yellow-600 text-black
+
+            {% else %}
+
+            bg-blue-500 hover:bg-blue-600
+
+            {% endif %}"
+
+            >
+
+                OK
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+<!-- ================= TOP NAVBAR ================= -->
+<div class="sticky top-0 z-50 w-full bg-gray-900/90 backdrop-blur-lg border-b border-gray-800 shadow-lg px-6 py-4 flex items-center justify-between">
+
+    <!-- LEFT -->
+    <div class="flex items-center gap-4">
+
+        <!-- MENU BUTTON -->
+        <button
+            onclick="toggleSidebar()"
+            class="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg text-white text-xl transition"
+        >
+            ☰
+        </button>
+
+        <!-- TITLE -->
+        <h1 class="text-2xl font-bold text-white">
+            Welcome back,
+            {{ user_email.split('@')[0].capitalize() if user_email else "User" }} 👋
+        </h1>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="flex items-center gap-4">
+
+        <!-- GEMINI -->
+        <div class="bg-purple-600 px-4 py-2 rounded-full text-sm text-white shadow-lg">
+            Gemini AI
+        </div>
+
+        <!-- PROFILE -->
+        <img
+            src="https://ui-avatars.com/api/?name={{ user_email.split('@')[0] if user_email else 'User' }}&background=7c3aed&color=fff"
+            class="w-11 h-11 rounded-full border-2 border-purple-500 object-cover cursor-pointer"
+        >
+
+    </div>
+
+</div>
+
+<!-- MAIN LAYOUT -->
 <div class="flex min-h-screen">
-
-<!-- TOGGLE BUTTON -->
-<button onclick="toggleSidebar()" 
-class="fixed top-5 left-5 z-[9999] bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg shadow-lg">
-☰
-</button>
 
 <!-- SIDEBAR -->
 <aside id="sidebar"
@@ -86,7 +236,9 @@ transform -translate-x-full transition-transform duration-300 z-40 flex flex-col
 
 <div class="card">
 <p class="text-gray-400 text-sm">Total Balance</p>
-<h2 class="metric">{{ (total_income or 0) - (total_expense or 0) }}</h2>
+<h2 class="metric">
+{{ (balance if balance is defined else ((total_income or 0) - (total_expense or 0))) }}
+</h2>
 </div>
 
 <div class="card">
@@ -105,7 +257,135 @@ transform -translate-x-full transition-transform duration-300 z-40 flex flex-col
 </div>
 
 </div>
+<!-- TRANSACTION VERIFICATION -->
 
+<div class="card overflow-x-auto">
+
+<h3 class="text-white text-xl font-semibold mb-5">
+✅ Transaction Verification
+</h3>
+
+{% if pending_transactions %}
+
+<table class="w-full text-sm">
+
+<thead class="text-gray-400 border-b border-gray-700">
+
+<tr>
+
+<th class="py-3 text-left">
+Date
+</th>
+
+<th class="text-left">
+Description
+</th>
+
+<th class="text-left">
+Type
+</th>
+
+<th class="text-right">
+Amount
+</th>
+
+<th class="text-center">
+Verify
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for txn in pending_transactions %}
+
+<tr class="border-b border-gray-800 hover:bg-gray-800/40 transition">
+
+<td class="py-3 text-gray-400">
+{{ txn.date }}
+</td>
+
+<td class="text-gray-300">
+{{ txn.description }}
+</td>
+
+<td>
+
+{% if txn.transaction_type == "income" %}
+
+<span class="text-green-400 font-semibold">
+Credit
+</span>
+
+{% else %}
+
+<span class="text-red-400 font-semibold">
+Debit
+</span>
+
+{% endif %}
+
+</td>
+
+<td class="text-right font-semibold">
+
+{% if txn.transaction_type == "income" %}
+
+<span class="text-green-400">
++₹{{ "%.0f"|format(txn.amount) }}
+</span>
+
+{% else %}
+
+<span class="text-red-400">
+-₹{{ "%.0f"|format(txn.amount) }}
+</span>
+
+{% endif %}
+
+</td>
+
+<td class="text-center">
+
+<div class="flex justify-center gap-2">
+
+<a href="/verify_transaction/{{ txn.id }}"
+class="bg-green-500 hover:bg-green-600 px-3 py-1 rounded-lg text-white text-xs">
+
+✔
+
+</a>
+
+<a href="/reject_transaction/{{ txn.id }}"
+class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-white text-xs">
+
+✖
+
+</a>
+
+</div>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% else %}
+
+<p class="text-gray-400">
+No pending Gmail transactions.
+</p>
+
+{% endif %}
+
+</div>
 <!-- ALERTS -->
 {% if alerts %}
 <div class="space-y-3">
@@ -137,13 +417,34 @@ transform -translate-x-full transition-transform duration-300 z-40 flex flex-col
 </form>
 
 </div>
-
 <!-- AI INSIGHTS -->
 <div class="card">
-<h3 class="text-white mb-2">AI Insights</h3>
-<div class="insights-box">
-    {{ insights | safe }}
+    <div class="mb-6">
+
+<a href="/connect_gmail"
+
+class="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-2xl text-white font-semibold shadow-lg inline-block">
+
+📧 Connect Gmail
+
+</a>
+
 </div>
+    <h3 class="text-white text-xl font-semibold mb-5">
+         AI Insights
+    </h3>
+    <div class="space-y-4">
+        {% set insight_items = insights if insights is sequence and insights is not string else (insights.split('*') if insights else []) %}
+        {% for point in insight_items %}
+            {% if point and point.strip() %}
+            <div class="bg-gray-800/60 border border-gray-700 rounded-2xl p-4
+                        text-gray-300 leading-relaxed hover:border-blue-500
+                        transition duration-300 shadow-lg">
+                {{ point.strip() }}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
 </div>
 
 <!-- CHARTS -->
@@ -462,6 +763,47 @@ msgInput.value = "";
 }
 </script>
 <script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
 
+setTimeout(() => {
+
+    document.querySelectorAll(
+        ".alert-box"
+    ).forEach(el => {
+
+        el.style.transition = "0.5s";
+
+        el.style.opacity = "0";
+
+        setTimeout(() => {
+
+            el.remove();
+
+        }, 500);
+
+    });
+
+}, 6000);
+
+</script>
+<script>
+
+function closeAlert(id) {
+
+    const modal = document.getElementById(id);
+
+    modal.style.opacity = "0";
+
+    modal.style.transition = "0.3s";
+
+    setTimeout(() => {
+
+        modal.remove();
+
+    }, 300);
+
+}
+
+</script>
 </body>
 </html>

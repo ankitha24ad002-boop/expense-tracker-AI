@@ -67,7 +67,7 @@
 
 window.categoryData = {{ category_totals | tojson | safe }};
 window.monthlyExpense = {{ monthly_expenses | tojson | safe }};
-
+window.monthlyIncome = {{ monthly_income | tojson | safe }};
 </script>
 <script>
 
@@ -78,10 +78,22 @@ Object.keys(window.categoryData || {}).length
 ? window.categoryData
 : {"No Data":1};
 
-const safeMonthly =
+const safeMonthlyExpense =
 Object.keys(window.monthlyExpense || {}).length
 ? window.monthlyExpense
 : {"Empty":0};
+
+const safeMonthlyIncome =
+Object.keys(window.monthlyIncome || {}).length
+? window.monthlyIncome
+: {"No Data":0};
+
+const allMonths = Array.from(
+    new Set([
+        ...Object.keys(safeMonthlyIncome),
+        ...Object.keys(safeMonthlyExpense)
+    ])
+);
 
 // ---------------- PIE CHART ----------------
 
@@ -139,28 +151,32 @@ new Chart(pieCtx, {
 // ---------------- BAR CHART ----------------
 
 const barCtx = document
-.getElementById('barChart')
-.getContext('2d');
+    .getElementById("barChart")
+    .getContext("2d");
 
 new Chart(barCtx, {
 
-    type: 'bar',
+    type: "bar",
 
     data: {
 
-        labels: Object.keys(safeMonthly),
+        labels: allMonths,
 
-        datasets: [{
+        datasets: [
+            {
+                label: "Monthly Income",
+                data: allMonths.map(month => safeMonthlyIncome[month] || 0),
+                backgroundColor: "#22c55e",
+                borderRadius: 12
+            },
+            {
+                label: "Monthly Expense",
+                data: allMonths.map(month => safeMonthlyExpense[month] || 0),
+                backgroundColor: "#f87171",
+                borderRadius: 12
+            }
+        ]
 
-            label: 'Monthly Expenses',
-
-            data: Object.values(safeMonthly),
-
-            backgroundColor: '#60a5fa',
-
-            borderRadius: 12
-
-        }]
     },
 
     options: {
@@ -172,7 +188,7 @@ new Chart(barCtx, {
 
             legend: {
                 labels: {
-                    color: 'white'
+                    color: "white"
                 }
             }
 
@@ -182,7 +198,7 @@ new Chart(barCtx, {
 
             x: {
                 ticks: {
-                    color: 'white'
+                    color: "white"
                 },
                 grid: {
                     display: false
@@ -191,10 +207,10 @@ new Chart(barCtx, {
 
             y: {
                 ticks: {
-                    color: 'white'
+                    color: "white"
                 },
                 grid: {
-                    color: '#374151'
+                    color: "#374151"
                 }
             }
 
@@ -203,8 +219,6 @@ new Chart(barCtx, {
     }
 
 });
-
 </script>
-
 </body>
 </html>
